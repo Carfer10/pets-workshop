@@ -1,0 +1,167 @@
+{
+  "$schema": "./spec/feature_list.schema.json",
+  "project": "pets-workshop",
+  "description": "Aplicación de adopción de perros (Flask API + Astro frontend) gestionada mediante Spec-Driven Development.",
+  "features": [
+    {
+      "id": "FEAT-0001",
+      "title": "Endpoint /api/breeds con conteo de perros",
+      "status": "draft",
+      "priority": "high",
+      "owner": "architect",
+      "description": "Como cliente del API quiero obtener la lista de razas disponibles con el número de perros asociados a cada una para poder poblar filtros y selectores sin hardcodear datos.",
+      "acceptance_hints": [
+        "GET /api/breeds devuelve [{id, name, dog_count}] ordenado por nombre",
+        "Razas sin perros también aparecen con dog_count = 0",
+        "Respuesta cacheable (sin estado de sesión)"
+      ],
+      "spec": "spec/FEAT-0001-breeds-endpoint.md",
+      "memory": "memory/FEAT-0001/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0002",
+      "title": "Filtrar perros por raza",
+      "status": "draft",
+      "priority": "high",
+      "owner": "architect",
+      "description": "Como usuario quiero filtrar el listado de perros por raza para encontrar más rápido un perro compatible con mis preferencias.",
+      "acceptance_hints": [
+        "GET /api/dogs acepta query param breed_id (int)",
+        "La homepage incluye un selector de raza poblado desde /api/breeds",
+        "Si no hay resultados se muestra un mensaje claro en la UI"
+      ],
+      "spec": "spec/FEAT-0002-filter-dogs-by-breed.md",
+      "memory": "memory/FEAT-0002/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0003",
+      "title": "Buscar perros por nombre",
+      "status": "draft",
+      "priority": "high",
+      "owner": "architect",
+      "description": "Como usuario quiero buscar perros escribiendo parte de su nombre para localizar uno concreto rápidamente.",
+      "acceptance_hints": [
+        "GET /api/dogs acepta query param q con coincidencia parcial case-insensitive",
+        "Input de búsqueda en la homepage con debounce de ~300 ms",
+        "Funciona combinado con el filtro por raza"
+      ],
+      "spec": "spec/FEAT-0003-search-dogs-by-name.md",
+      "memory": "memory/FEAT-0003/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0004",
+      "title": "Filtrar perros por estado de adopción",
+      "status": "draft",
+      "priority": "medium",
+      "owner": "architect",
+      "description": "Como usuario quiero filtrar perros por su estado (Available, Pending, Adopted) para centrarme solo en los que puedo adoptar.",
+      "acceptance_hints": [
+        "GET /api/dogs acepta query param status validado contra el enum existente",
+        "Status inválido devuelve 400 con mensaje claro",
+        "UI con chips o segmented control para alternar estados"
+      ],
+      "spec": "spec/FEAT-0004-filter-dogs-by-status.md",
+      "memory": "memory/FEAT-0004/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0005",
+      "title": "Ordenar listado por nombre o edad",
+      "status": "draft",
+      "priority": "medium",
+      "owner": "architect",
+      "description": "Como usuario quiero ordenar el listado de perros por nombre o edad, ascendente o descendente, para explorarlo según mi criterio.",
+      "acceptance_hints": [
+        "Query params sort_by ∈ {name, age} y order ∈ {asc, desc}",
+        "Valores fuera de rango devuelven 400",
+        "UI con dropdown de orden, combinable con filtros existentes"
+      ],
+      "spec": "spec/FEAT-0005-sort-dogs.md",
+      "memory": "memory/FEAT-0005/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0006",
+      "title": "Paginación en la UI",
+      "status": "draft",
+      "priority": "medium",
+      "owner": "architect",
+      "description": "Como usuario quiero navegar entre páginas de resultados con botones prev/next y ver mi posición actual para revisar listados largos cómodamente.",
+      "acceptance_hints": [
+        "Consume total_pages y page de /api/dogs (ya disponibles)",
+        "Botones deshabilitados en los extremos",
+        "Estado de la página reflejado en la URL (query param ?page=)"
+      ],
+      "spec": "spec/FEAT-0006-ui-pagination.md",
+      "memory": "memory/FEAT-0006/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0007",
+      "title": "Manejo global de errores en API",
+      "status": "draft",
+      "priority": "medium",
+      "owner": "architect",
+      "description": "Como integrador del API quiero recibir errores con un formato consistente para poder tratarlos de manera uniforme en clientes.",
+      "acceptance_hints": [
+        "Handler @app.errorhandler para 400, 404, 500",
+        "Formato {error, code, details?} con Content-Type application/json",
+        "Excepciones no controladas no exponen stack traces"
+      ],
+      "spec": "spec/FEAT-0007-global-error-handling.md",
+      "memory": "memory/FEAT-0007/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0008",
+      "title": "Endpoint de salud /api/health",
+      "status": "draft",
+      "priority": "low",
+      "owner": "architect",
+      "description": "Como operador quiero un endpoint de health para verificar que el servicio y la base de datos están operativos.",
+      "acceptance_hints": [
+        "GET /api/health responde {status, db, version}",
+        "db = 'ok' si SELECT 1 funciona, 'down' en caso contrario (status 503)",
+        "No requiere autenticación"
+      ],
+      "spec": "spec/FEAT-0008-health-endpoint.md",
+      "memory": "memory/FEAT-0008/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0009",
+      "title": "Favoritos persistidos en localStorage",
+      "status": "draft",
+      "priority": "low",
+      "owner": "architect",
+      "description": "Como usuario quiero marcar perros como favoritos y verlos en una página dedicada, sin necesidad de cuenta, para retomar mi selección entre visitas.",
+      "acceptance_hints": [
+        "Botón de favorito en cada dog-card y en la vista de detalle",
+        "Persistencia en localStorage bajo una clave versionada",
+        "Página /favorites lista los perros marcados consultando /api/dogs/<id>"
+      ],
+      "spec": "spec/FEAT-0009-favorites-localstorage.md",
+      "memory": "memory/FEAT-0009/",
+      "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0010",
+      "title": "Modo oscuro accesible",
+      "status": "draft",
+      "priority": "low",
+      "owner": "architect",
+      "description": "Como usuario quiero alternar entre tema claro y oscuro, respetando mi preferencia del sistema por defecto, para usar la app con menor fatiga visual.",
+      "acceptance_hints": [
+        "Toggle persistente en el Header (localStorage)",
+        "Respeta prefers-color-scheme cuando no hay preferencia guardada",
+        "Aplica vía atributo data-theme en <html>, contraste AA mínimo"
+      ],
+      "spec": "spec/FEAT-0010-dark-mode.md",
+      "memory": "memory/FEAT-0010/",
+      "created_at": "2026-06-03"
+    }
+  ]
+}

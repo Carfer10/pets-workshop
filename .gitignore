@@ -47,5 +47,11 @@ app/client/playwright-report/
 # e2e test database
 app/server/e2e_test_dogshelter.db
 
+# local dev database
+app/server/dogshelter.db
+
+# pytest
+.pytest_cache/
+
 # azure
 .azure
