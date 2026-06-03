@@ -14,7 +14,7 @@
         "properties": {
           "id": { "type": "string", "pattern": "^FEAT-[0-9]{4}$" },
           "title": { "type": "string" },
-          "status": { "enum": ["draft", "spec-ready", "in-progress", "in-review", "done", "blocked"] },
+          "status": { "enum": ["draft", "spec-ready", "impl-ready", "in-progress", "in-review", "done", "blocked"] },
           "priority": { "enum": ["low", "medium", "high", "critical"] },
           "owner": { "enum": ["architect", "developer", "tester"] },
           "description": { "type": "string" },
