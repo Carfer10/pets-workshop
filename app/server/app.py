@@ -1,6 +1,7 @@
 import os
 from typing import Dict, List, Any, Optional
 from flask import Flask, jsonify, request, Response
+from sqlalchemy import func
 from models import init_db, db, Dog, Breed
 
 # Get the server directory path
@@ -76,6 +77,39 @@ def get_dog(id: int) -> tuple[Response, int] | Response:
     }
     
     return jsonify(dog)
+
+@app.route('/api/breeds', methods=['GET'])
+def get_breeds() -> Response:
+    breeds_query = db.session.query(
+        Breed.id,
+        Breed.name,
+        func.count(Dog.id).label('dog_count')
+    ).outerjoin(
+        Dog,
+        Dog.breed_id == Breed.id
+    ).group_by(
+        Breed.id,
+        Breed.name
+    ).order_by(
+        func.lower(Breed.name).asc(),
+        Breed.id.asc()
+    ).all()
+
+    breeds_list: List[Dict[str, Any]] = [
+        {
+            'id': breed.id,
+            'name': breed.name,
+            'dog_count': breed.dog_count
+        }
+        for breed in breeds_query
+    ]
+
+    response: Response = jsonify({
+        'breeds': breeds_list,
+        'total': len(breeds_list)
+    })
+    response.headers['Cache-Control'] = 'public, max-age=60'
+    return response
 
 if __name__ == '__main__':
     app.run(debug=True, port=5100) # Port 5100 to avoid macOS conflicts

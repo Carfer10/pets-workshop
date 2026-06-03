@@ -7,3 +7,14 @@
 - Archivos tocados: spec/FEAT-0001-breeds-endpoint.md, feature_list.json, memory/FEAT-0001/00-history.md, memory/FEAT-0001/decisions.md
 - Resultado: ok
 - Referencias: spec §5, spec §6, spec §7
+
+## 2026-06-03 — developer — inicio implementacion
+- Resumen: se inicia implementacion de FEAT-0001 conforme a spec aprobada.
+- Archivos tocados: feature_list.json, app/server/app.py, memory/FEAT-0001/00-history.md
+- Resultado: in-progress
+
+## 2026-06-03 — developer — cierre implementacion
+- Resumen: se implementa `GET /api/breeds` con agregacion por raza, orden case-insensitive y header de cache segun spec.
+- Archivos tocados: app/server/app.py, feature_list.json, memory/FEAT-0001/00-history.md
+- Resultado pytest: `python -m pytest app/server/test_app.py -q` => 3 passed in 0.64s
+- Resultado: in-review

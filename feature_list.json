@@ -6,7 +6,7 @@
     {
       "id": "FEAT-0001",
       "title": "Endpoint /api/breeds con conteo de perros",
-      "status": "spec-ready",
+      "status": "in-review",
       "priority": "high",
       "owner": "architect",
       "description": "Como cliente del API quiero obtener la lista de razas disponibles con el número de perros asociados a cada una para poder poblar filtros y selectores sin hardcodear datos.",
