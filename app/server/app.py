@@ -27,7 +27,15 @@ def get_dogs() -> Response:
         Dog.name, 
         Breed.name.label('breed')
     ).join(Breed, Dog.breed_id == Breed.id)
-    
+
+    breed_id_raw = request.args.get('breed_id')
+    if breed_id_raw is not None:
+        try:
+            breed_id = int(breed_id_raw)
+        except ValueError:
+            return jsonify({"error": "breed_id must be a valid integer"}), 400
+        query = query.filter(Dog.breed_id == breed_id)
+
     total = query.count()
     dogs_query = query.offset((page - 1) * per_page).limit(per_page).all()
     

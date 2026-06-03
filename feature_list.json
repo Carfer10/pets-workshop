@@ -22,7 +22,7 @@
     {
       "id": "FEAT-0002",
       "title": "Filtrar perros por raza",
-      "status": "draft",
+      "status": "done",
       "priority": "high",
       "owner": "architect",
       "description": "Como usuario quiero filtrar el listado de perros por raza para encontrar más rápido un perro compatible con mis preferencias.",

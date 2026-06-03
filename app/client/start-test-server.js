@@ -1,10 +1,20 @@
 // Cross-platform script to seed the test database and start the Flask server
-const { execSync, spawn } = require('child_process');
-const path = require('path');
+import { execSync, spawn } from 'child_process';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const serverDir = path.resolve(__dirname, '..', 'server');
 const testDbPath = path.join(serverDir, 'e2e_test_dogshelter.db');
-const python = process.env.PYTHON || (process.platform === 'win32' ? 'py' : 'python3');
+
+// Prefer venv Python (has Flask/SQLAlchemy) over system Python
+const venvPython = process.platform === 'win32'
+  ? path.resolve(__dirname, '..', '..', '.venv', 'Scripts', 'python.exe')
+  : path.resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+import { existsSync } from 'fs';
+const python = process.env.PYTHON
+  || (existsSync(venvPython) ? venvPython : (process.platform === 'win32' ? 'py' : 'python3'));
 
 // Seed the test database
 execSync(`${python} utils/seed_test_database.py`, {
