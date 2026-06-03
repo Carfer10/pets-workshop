@@ -36,3 +36,28 @@
 - **Veredicto:** PASS (pytest verde; E2E pendiente de CI)
 - **feature_list.json:** status → `done`
 - **Archivos tocados:** `app/server/test_app.py`, `app/client/e2e-tests/homepage.spec.ts`, `feature_list.json`, `memory/FEAT-0002/00-history.md`
+
+## 2026-06-03 — tester — validación final FEAT-0002 (cierre formal)
+
+- **Rol:** tester
+- **Acción:** Validación final con servidores reales levantados (Flask :5100, Astro :4321). Ejecución completa de pytest + Playwright.
+- **Escenarios cubiertos:** FD-01..FD-08 (todos verdes)
+- **Resultado pytest:** 14/14 passed ✅
+  - `test_filter_dogs_by_breed_returns_only_that_breed` (FD-01) ✅
+  - `test_filter_dogs_by_breed_no_results_returns_empty` (FD-02) ✅
+  - `test_filter_dogs_by_invalid_breed_id_returns_400` (FD-03) ✅
+  - `test_get_dogs_without_breed_filter_unchanged` (FD-04) ✅
+  - `test_filter_dogs_by_breed_with_pagination` (FD-05) ✅
+  - 9 tests de FEAT-0001 siguen verdes ✅
+- **Resultado E2E Playwright:** 18/18 passed (27.1s) ✅
+  - FD-06: `[data-testid="breed-filter"]` visible, opción "Todas las razas" presente ✅
+  - FD-07: selección de raza → URL contiene `breed_id=\d+`, solo perros de esa raza visibles ✅
+  - FD-08: `/?breed_id=9999` → `[data-testid="empty-state"]` con texto "No hay perros disponibles para esta raza" ✅
+  - 10 tests pre-existentes de otras specs siguen verdes ✅
+- **Bugs encontrados y corregidos durante validación:**
+  1. `app/client/src/pages/index.astro`: `breeds = await response.json()` devolvía el envelope `{breeds, total}` en vez del array → corregido a `breeds = data.breeds || []`.
+  2. `app/client/start-test-server.js`: usaba `require()` (CommonJS) incompatible con `"type": "module"` en package.json → convertido a ESM imports; `py` system sin acceso al venv → añadida detección de `.venv/Scripts/python.exe`.
+  - Commit de corrección: `fix(FEAT-0002): use venv python in start-test-server + parse breeds array from envelope`
+- **Veredicto:** PASS
+- **feature_list.json:** status confirmado `done`
+- **Archivos tocados:** `app/client/src/pages/index.astro`, `app/client/start-test-server.js`, `memory/FEAT-0002/00-history.md`, `memory/FEAT-0002/decisions.md`

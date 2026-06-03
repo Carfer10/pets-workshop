@@ -29,3 +29,19 @@
 - **Decisión:** Añadir prop opcional `isFiltered?: boolean` (defecto `false`). El mensaje del `data-testid="empty-state"` cambia condicionalmente.
 - **Consecuencias:** Mínimo cambio en el componente; el comportamiento existente queda intacto cuando `isFiltered` es false.
 - **Impacto en spec:** sección §5 (diseño de DogList.astro) y §6 (FD-08).
+
+## ADR-005 — Bug: index.astro consumía envelope en vez del array de razas
+- **Fecha:** 2026-06-03
+- **Detectado por:** tester durante validación E2E
+- **Contexto:** `GET /api/breeds` devuelve `{ breeds: [...], total: N }`. El código original hacía `breeds = await response.json()` y luego iteraba sobre el objeto envelope completo. El selector de razas quedaba vacío en el frontend.
+- **Decisión:** Corregir la asignación a `const data = await response.json(); breeds = data.breeds || []`.
+- **Consecuencias:** El selector se puebla correctamente. Ningún cambio en la API ni en la spec.
+- **Impacto en spec:** sección §5 (contrato `/api/breeds`) y §6 (FD-06, FD-07).
+
+## ADR-006 — Bug: start-test-server.js usaba CommonJS en módulo ESM
+- **Fecha:** 2026-06-03
+- **Detectado por:** tester durante validación E2E
+- **Contexto:** `package.json` del cliente declara `"type": "module"`, lo que exige ESM en todos los `.js`. `start-test-server.js` usaba `require()` y `module.exports`, provocando error de arranque. Adicionalmente, el script intentaba invocar `py` (alias Windows que no tiene acceso al venv) en vez del intérprete del entorno virtual.
+- **Decisión:** Convertir el fichero a ESM (`import`/`export`); detectar y preferir `.venv/Scripts/python.exe` cuando existe, con fallback a `python` / `py`.
+- **Consecuencias:** El servidor de test arranca correctamente desde cualquier terminal de CI y local. Sin cambios en la spec ni en el código de producto.
+- **Impacto en spec:** §7 (infraestructura de tests E2E).
