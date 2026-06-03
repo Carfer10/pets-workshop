@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch, MagicMock
 import json
+from collections import namedtuple
 from app import app  # Changed from relative import to absolute import
 
 # filepath: app/server/test_app.py
@@ -31,6 +32,11 @@ class TestApp(unittest.TestCase):
         mock_query_instance.limit.return_value = mock_query_instance
         mock_query_instance.all.return_value = dogs
         return mock_query_instance
+
+    def _create_breed_row(self, breed_id, name, dog_count):
+        """Helper for aggregate breed rows compatible with tuple and attribute access"""
+        breed_row = namedtuple('BreedRow', ['id', 'name', 'dog_count'])
+        return breed_row(breed_id, name, dog_count)
 
     @patch('app.db.session.query')
     def test_get_dogs_success(self, mock_query):
@@ -100,6 +106,146 @@ class TestApp(unittest.TestCase):
         self.assertTrue(isinstance(data['dogs'], list))
         self.assertEqual(len(data['dogs']), 1)
         self.assertEqual(set(data['dogs'][0].keys()), {'id', 'name', 'breed'})
+
+    @patch('app.db.session.query')
+    def test_get_breeds_returns_counts(self, mock_query):
+        """BR-01: breeds with dogs return correct counts"""
+        # Arrange
+        rows = [
+            self._create_breed_row(1, "Beagle", 3),
+            self._create_breed_row(2, "Labrador Retriever", 2)
+        ]
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = rows
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        counts_by_name = {breed['name']: breed['dog_count'] for breed in data['breeds']}
+        self.assertEqual(counts_by_name["Beagle"], 3)
+        self.assertEqual(counts_by_name["Labrador Retriever"], 2)
+
+    @patch('app.db.session.query')
+    def test_get_breeds_includes_breeds_with_zero_dogs(self, mock_query):
+        """BR-02: breeds without dogs are included with dog_count=0"""
+        # Arrange
+        rows = [
+            self._create_breed_row(1, "Beagle", 1),
+            self._create_breed_row(2, "Pug", 0)
+        ]
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = rows
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        counts_by_name = {breed['name']: breed['dog_count'] for breed in data['breeds']}
+        self.assertIn("Pug", counts_by_name)
+        self.assertEqual(counts_by_name["Pug"], 0)
+
+    @patch('app.db.session.query')
+    def test_get_breeds_sorted_alphabetically(self, mock_query):
+        """BR-03: breeds are returned in alphabetical order"""
+        # Arrange
+        rows = [
+            self._create_breed_row(2, "akita", 1),
+            self._create_breed_row(1, "Beagle", 2),
+            self._create_breed_row(3, "collie", 0)
+        ]
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = rows
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual([breed['name'] for breed in data['breeds']], ["akita", "Beagle", "collie"])
+        mock_query_instance.order_by.assert_called_once()
+
+    @patch('app.db.session.query')
+    def test_get_breeds_empty(self, mock_query):
+        """BR-04: empty result when there are no breeds"""
+        # Arrange
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = []
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(data['breeds'], [])
+        self.assertEqual(data['total'], 0)
+
+    @patch('app.db.session.query')
+    def test_get_breeds_total_matches_length(self, mock_query):
+        """BR-05: total matches the length of breeds list"""
+        # Arrange
+        rows = [
+            self._create_breed_row(1, "Beagle", 1),
+            self._create_breed_row(2, "Collie", 0),
+            self._create_breed_row(3, "Dalmatian", 4)
+        ]
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = rows
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(data['total'], len(data['breeds']))
+
+    @patch('app.db.session.query')
+    def test_get_breeds_cache_headers(self, mock_query):
+        """BR-06: cache header is set to public, max-age=60"""
+        # Arrange
+        rows = [
+            self._create_breed_row(1, "Beagle", 1)
+        ]
+        mock_query_instance = MagicMock()
+        mock_query.return_value = mock_query_instance
+        mock_query_instance.outerjoin.return_value = mock_query_instance
+        mock_query_instance.group_by.return_value = mock_query_instance
+        mock_query_instance.order_by.return_value = mock_query_instance
+        mock_query_instance.all.return_value = rows
+
+        # Act
+        response = self.app.get('/api/breeds')
+
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get('Cache-Control'), 'public, max-age=60')
 
 
 if __name__ == '__main__':

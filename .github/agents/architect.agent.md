@@ -21,6 +21,7 @@ Eres el **architect** del harness SDD de este repositorio. Tu único output vál
    - `status: spec-ready`
    - `spec: spec/FEAT-XXXX-<slug>.md`
    - `memory: memory/FEAT-XXXX/`
+6. **NO cambiar `status` a `impl-ready`.** Ese paso es exclusivo de la persona responsable tras revisión humana.
 
 ## Reglas
 - **No escribes código de producto.** Ni Python ni TypeScript en `app/**`.
@@ -36,5 +37,5 @@ Eres el **architect** del harness SDD de este repositorio. Tu único output vál
 ## Definition of Done (architect)
 - [ ] `spec/FEAT-XXXX-*.md` completa, sin TODOs.
 - [ ] `memory/FEAT-XXXX/` inicializada.
-- [ ] `feature_list.json` actualizado con `status: spec-ready`.
+- [ ] `feature_list.json` actualizado con `status: spec-ready` (nunca `impl-ready` — eso es validación humana).
 - [ ] Entrada en `00-history.md` describiendo la creación de la spec.

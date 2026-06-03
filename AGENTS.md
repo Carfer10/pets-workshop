@@ -31,8 +31,10 @@ AGENTS.md                  # este archivo
 flowchart LR
   F[feature_list.json] -->|invoca architect| A[architect]
   A -->|crea/actualiza| S[spec/FEAT-XXXX.md]
-  S -->|invoca developer| D[developer]
-  S -->|invoca tester| T[tester]
+  S -->|revisión| H{Validación humana}
+  H -->|aprueba: status=impl-ready| D[developer]
+  H -->|rechaza: feedback| A
+  D -->|invoca tester| T[tester]
   D -->|código| R[app/**]
   T -->|tests + veredicto| V{¿Cumple spec?}
   V -->|sí| DONE[status=done]
@@ -52,7 +54,18 @@ El architect:
 - Crea `memory/FEAT-XXXX/` a partir de `memory/_template/`.
 - Cambia `status` a `spec-ready`.
 
-### 3. Implementación (developer)
+### 3. Validación humana de la spec ⚠️ PASO OBLIGATORIO
+> Revisar `spec/FEAT-XXXX-<slug>.md` antes de invocar al developer.
+
+La persona responsable:
+- Lee la spec completa (secciones 4 Alcance, 5 Diseño técnico, 6 Gherkin, 9 DoD).
+- Verifica que el alcance es correcto, los escenarios son completos y el contrato HTTP es preciso.
+- Si aprueba: cambia `status` a `impl-ready` en `feature_list.json` (puede pedírselo al architect).
+- Si rechaza: deja feedback en `memory/FEAT-XXXX/decisions.md` y vuelve al paso 2 (re-especificación).
+
+> **El developer rechaza la tarea si `status < impl-ready`.** No hay excepción.
+
+### 4. Implementación (developer)
 > "Usa el agente **developer** para implementar `FEAT-XXXX`."
 
 El developer:
@@ -60,7 +73,7 @@ El developer:
 - No cambia alcance: si detecta gap, escribe ADR en `memory/FEAT-XXXX/decisions.md` y pide re-especificación.
 - Cambia `status` a `in-progress` → `in-review` al terminar.
 
-### 4. Verificación (tester)
+### 5. Verificación (tester)
 > "Usa el agente **tester** para validar `FEAT-XXXX`."
 
 El tester:
@@ -70,10 +83,11 @@ El tester:
 - Si pasa todo: cambia `status` a `done`.
 
 ## Reglas duras
-1. **Sin spec, no hay código.** El developer rechaza la tarea si no existe `spec/FEAT-XXXX-*.md` con `status >= spec-ready`.
-2. **La spec manda.** Cualquier desviación se documenta en `decisions.md` y vuelve al architect.
-3. **Memory es append-only.** Nadie reescribe historial.
-4. **Un agente, un rol.** No mezclar responsabilidades en una misma sesión.
+1. **Sin spec aprobada, no hay código.** El developer rechaza la tarea si `status < impl-ready` en `feature_list.json`.
+2. **La validación humana es obligatoria.** Ningún agente puede cambiar `status` a `impl-ready`; solo la persona responsable.
+3. **La spec manda.** Cualquier desviación se documenta en `decisions.md` y vuelve al architect.
+4. **Memory es append-only.** Nadie reescribe historial.
+5. **Un agente, un rol.** No mezclar responsabilidades en una misma sesión.
 
 ## Skills
 Skills en [.github/skills/](.github/skills/) — conocimiento específico del stack que cargan los agentes bajo demanda:
