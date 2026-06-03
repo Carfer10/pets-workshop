@@ -18,3 +18,10 @@
 - Archivos tocados: app/server/app.py, feature_list.json, memory/FEAT-0001/00-history.md
 - Resultado pytest: `python -m pytest app/server/test_app.py -q` => 3 passed in 0.64s
 - Resultado: in-review
+
+## 2026-06-03 — tester — veredicto FEAT-0001
+- Resumen: se agregan y ejecutan tests unitarios para `GET /api/breeds` cubriendo BR-01..BR-06 segun spec §6 y §7.
+- Escenarios cubiertos: BR-01, BR-02, BR-03, BR-04, BR-05, BR-06.
+- Resultado pytest: `python -m pytest app/server/test_app.py -v` => 9 passed in 0.62s.
+- Veredicto: PASS.
+- Estado de feature_list.json: FEAT-0001 -> done.
