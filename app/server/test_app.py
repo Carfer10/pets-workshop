@@ -202,6 +202,87 @@ class TestApp(unittest.TestCase):
         self.assertEqual(data['breeds'], [])
         self.assertEqual(data['total'], 0)
 
+    # ------------------------------------------------------------------ #
+    # FEAT-0002: Filtrar perros por raza — FD-01..FD-05                   #
+    # ------------------------------------------------------------------ #
+
+    @patch('app.db.session.query')
+    def test_filter_dogs_by_breed_returns_only_that_breed(self, mock_query):
+        """FD-01: GET /api/dogs?breed_id=1 returns only dogs of that breed"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        dog2 = self._create_mock_dog(2, "Bella", "Golden Retriever")
+        dog3 = self._create_mock_dog(3, "Rocky", "Golden Retriever")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2, dog3])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?breed_id=1')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 3)
+        for dog in data['dogs']:
+            self.assertEqual(dog['breed'], 'Golden Retriever')
+        mock_query_instance.filter.assert_called_once()
+
+    @patch('app.db.session.query')
+    def test_filter_dogs_by_breed_no_results_returns_empty(self, mock_query):
+        """FD-02: GET /api/dogs?breed_id=2 returns 200 with empty list when no dogs"""
+        mock_query_instance = self._setup_query_mock(mock_query, [])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?breed_id=2')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(data['dogs'], [])
+        self.assertEqual(data['total'], 0)
+
+    def test_filter_dogs_by_invalid_breed_id_returns_400(self):
+        """FD-03: GET /api/dogs?breed_id=abc returns 400 with error field"""
+        response = self.app.get('/api/dogs?breed_id=abc')
+
+        self.assertEqual(response.status_code, 400)
+        data = json.loads(response.data)
+        self.assertIn('error', data)
+        self.assertEqual(data['error'], 'breed_id must be a valid integer')
+
+    @patch('app.db.session.query')
+    def test_get_dogs_without_breed_filter_unchanged(self, mock_query):
+        """FD-04: GET /api/dogs (no breed_id) preserves existing behaviour"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Labrador")
+        dog2 = self._create_mock_dog(2, "Max", "German Shepherd")
+        dog3 = self._create_mock_dog(3, "Rex", "Poodle")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2, dog3])
+
+        response = self.app.get('/api/dogs')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 3)
+        self.assertEqual(data['total'], 3)
+        self.assertIn('page', data)
+        self.assertIn('per_page', data)
+        self.assertIn('total_pages', data)
+        mock_query_instance.filter.assert_not_called()
+
+    @patch('app.db.session.query')
+    def test_filter_dogs_by_breed_with_pagination(self, mock_query):
+        """FD-05: GET /api/dogs?breed_id=1&page=2&per_page=6 paginates filtered results"""
+        dog1 = self._create_mock_dog(7, "Snow", "Husky")
+        dog2 = self._create_mock_dog(8, "Wolf", "Husky")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2])
+        mock_query_instance.filter.return_value = mock_query_instance
+        mock_query_instance.count.return_value = 8
+
+        response = self.app.get('/api/dogs?breed_id=1&page=2&per_page=6')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 2)
+        self.assertEqual(data['page'], 2)
+        self.assertEqual(data['total'], 8)
+        self.assertEqual(data['total_pages'], 2)
+
     @patch('app.db.session.query')
     def test_get_breeds_total_matches_length(self, mock_query):
         """BR-05: total matches the length of breeds list"""
