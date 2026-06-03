@@ -2,6 +2,15 @@
 $Script:Green = [System.ConsoleColor]::Green
 $Script:DefaultColor = [System.ConsoleColor]::White
 
+# Determine whether script is running on Windows across PowerShell editions.
+function Test-IsWindows {
+    if ($null -ne (Get-Variable -Name IsWindows -Scope Global -ErrorAction SilentlyContinue)) {
+        return $IsWindows
+    }
+
+    return $env:OS -eq "Windows_NT"
+}
+
 # Get the project root directory
 function Get-ProjectRoot {
     return (Get-Item $PSScriptRoot).Parent.FullName
@@ -23,7 +32,7 @@ function Initialize-VirtualEnvironment {
    
     # Activate virtual environment
     try {
-        if ($IsWindows) {
+        if (Test-IsWindows) {
             & "$VenvPath/Scripts/Activate.ps1"
         } else {
             & bash -c "source '$VenvPath/bin/activate'"
@@ -157,7 +166,7 @@ function Set-ProjectRoot {
 
 # Get appropriate NPM command based on OS
 function Get-NpmCommand {
-    if ($IsWindows) {
+    if (Test-IsWindows) {
         return "npm.cmd"
     } else {
         return "npm"
