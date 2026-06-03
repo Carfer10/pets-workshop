@@ -6,14 +6,27 @@ const API_SERVER_URL = process.env.API_SERVER_URL || 'http://localhost:5100';
 const PAGE_SIZE = 6;
 
 let dogs = [];
+let breeds = [];
 let page = 1;
 let totalPages = 1;
 let error: string | null = null;
 
 const currentPage = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
+const currentBreedId = Astro.url.searchParams.get('breed_id') || '';
 
 try {
-  const response = await fetch(`${API_SERVER_URL}/api/dogs?page=${currentPage}&per_page=${PAGE_SIZE}`);
+  const breedsResponse = await fetch(`${API_SERVER_URL}/api/breeds`);
+  if (breedsResponse.ok) {
+    breeds = await breedsResponse.json();
+  }
+} catch (_err) {
+  // non-fatal: selector will be empty
+}
+
+const dogsUrl = `${API_SERVER_URL}/api/dogs?page=${currentPage}&per_page=${PAGE_SIZE}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`;
+
+try {
+  const response = await fetch(dogsUrl);
   if (response.ok) {
     const data = await response.json();
     dogs = data.dogs;
@@ -40,13 +53,28 @@ try {
       </div>
     ) : (
       <>
-        <DogList dogs={dogs} />
+        <div class="mb-6">
+          <select
+            id="breed-filter"
+            data-testid="breed-filter"
+            class="bg-slate-800 border border-slate-700 text-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500"
+          >
+            <option value="" selected={currentBreedId === ''}>Todas las razas</option>
+            {breeds.map((breed: { id: number; name: string }) => (
+              <option value={String(breed.id)} selected={currentBreedId === String(breed.id)}>
+                {breed.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <DogList dogs={dogs} isFiltered={!!currentBreedId} />
 
         {totalPages > 1 && (
           <nav class="flex justify-center items-center gap-2 mt-10" data-testid="pagination">
             {page > 1 ? (
               <a
-                href={`/?page=${page - 1}`}
+                href={`/?page=${page - 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`}
                 class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
                 data-testid="pagination-prev"
               >
@@ -64,7 +92,7 @@ try {
 
             {page < totalPages ? (
               <a
-                href={`/?page=${page + 1}`}
+                href={`/?page=${page + 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`}
                 class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
                 data-testid="pagination-next"
               >
@@ -80,4 +108,20 @@ try {
       </>
     )}
   </div>
+
+  <script>
+    const sel = document.getElementById('breed-filter') as HTMLSelectElement | null;
+    if (sel) {
+      sel.addEventListener('change', () => {
+        const url = new URL(window.location.href);
+        if (sel.value) {
+          url.searchParams.set('breed_id', sel.value);
+        } else {
+          url.searchParams.delete('breed_id');
+        }
+        url.searchParams.set('page', '1');
+        window.location.href = url.toString();
+      });
+    }
+  </script>
 </Layout>

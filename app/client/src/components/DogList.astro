@@ -7,9 +7,10 @@ interface Dog {
 
 interface Props {
   dogs: Dog[];
+  isFiltered?: boolean;
 }
 
-const { dogs } = Astro.props;
+const { dogs, isFiltered = false } = Astro.props;
 ---
 
 <div>
@@ -17,7 +18,7 @@ const { dogs } = Astro.props;
 
   {dogs.length === 0 ? (
     <div class="text-center py-12 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700" data-testid="empty-state">
-      <p class="text-slate-300">No dogs available at the moment.</p>
+      <p class="text-slate-300">{isFiltered ? 'No hay perros disponibles para esta raza' : 'No dogs available at the moment.'}</p>
     </div>
   ) : (
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="dog-list">
