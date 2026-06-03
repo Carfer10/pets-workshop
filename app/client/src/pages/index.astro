@@ -17,7 +17,8 @@ const currentBreedId = Astro.url.searchParams.get('breed_id') || '';
 try {
   const breedsResponse = await fetch(`${API_SERVER_URL}/api/breeds`);
   if (breedsResponse.ok) {
-    breeds = await breedsResponse.json();
+    const breedsData = await breedsResponse.json();
+    breeds = breedsData.breeds || [];
   }
 } catch (_err) {
   // non-fatal: selector will be empty
