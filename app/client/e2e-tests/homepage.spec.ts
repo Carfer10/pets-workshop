@@ -41,7 +41,7 @@ test.describe('Tailspin Shelter Homepage', () => {
 
     const pagination = page.getByTestId('pagination');
     await expect(pagination).toBeVisible();
-    await expect(page.getByTestId('pagination-info')).toContainText('Page 1 of 2');
+    await expect(page.getByTestId('pagination-info')).toContainText('Page 1 of 3');
     await expect(page.getByTestId('pagination-next')).toBeVisible();
   });
 
@@ -52,7 +52,7 @@ test.describe('Tailspin Shelter Homepage', () => {
     await expect(page).toHaveURL(/page=2/);
 
     const dogCards = page.getByTestId('dog-card');
-    await expect(dogCards).toHaveCount(4);
+    await expect(dogCards).toHaveCount(6);
     await expect(page.getByTestId('dog-name').nth(0)).toHaveText('Rocky');
   });
 
@@ -102,6 +102,6 @@ test.describe('Tailspin Shelter Homepage', () => {
 
     await expect(page.getByTestId('dog-list')).not.toBeVisible();
     await expect(page.getByTestId('empty-state')).toBeVisible();
-    await expect(page.getByTestId('empty-state')).toHaveText('No hay perros disponibles para esta raza');
+    await expect(page.getByTestId('empty-state')).toHaveText('No se encontraron perros con los criterios de búsqueda seleccionados.');
   });
 });

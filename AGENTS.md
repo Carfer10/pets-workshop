@@ -88,6 +88,31 @@ El tester:
 3. **La spec manda.** Cualquier desviación se documenta en `decisions.md` y vuelve al architect.
 4. **Memory es append-only.** Nadie reescribe historial.
 5. **Un agente, un rol.** No mezclar responsabilidades en una misma sesión.
+6. **El asistente principal no modifica código de producto.** Ante cualquier bug, petición de cambio o mejora técnica sobre `app/**`, el asistente actúa como **facilitador del flujo SDD** (invoca architect, gestiona status) pero nunca edita archivos de código directamente. Sin excepción.
+
+## Flujo de corrección de bugs (post-done)
+
+Cuando se detecta un bug en una feature con `status: done`:
+
+```mermaid
+flowchart LR
+  BUG[Bug reportado] --> A[architect]
+  A -->|amend spec: status=spec-ready| H{Validación humana}
+  H -->|aprueba: status=impl-ready| D[developer]
+  H -->|rechaza| A
+  D --> T[tester]
+  T -->|PASS| DONE[status=done]
+  T -->|FAIL| D
+```
+
+1. **Nadie toca código** hasta que el architect haya actualizado la spec y el humano la haya aprobado.
+2. El architect cambia `status: done → spec-ready` en `feature_list.json` y actualiza las secciones afectadas de la spec (§5, §7, §8, §9 mínimo).
+3. El architect añade un ADR en `memory/FEAT-XXXX/decisions.md` documentando el bug y la decisión de diseño.
+4. La persona responsable revisa la spec enmendada y cambia `status` a `impl-ready`.
+5. Developer implementa el fix **solo** siguiendo la spec actualizada.
+6. Tester re-ejecuta la suite completa (no solo el nuevo test) y emite veredicto.
+
+> **Si el asistente detecta el bug él mismo** (p.ej. durante revisión manual), su única acción permitida es invocar al architect y comunicar el problema al usuario. No edita código.
 
 ## Skills
 Skills en [.github/skills/](.github/skills/) — conocimiento específico del stack que cargan los agentes bajo demanda:

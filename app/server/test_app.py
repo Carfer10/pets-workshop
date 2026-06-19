@@ -328,6 +328,124 @@ class TestApp(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers.get('Cache-Control'), 'public, max-age=60')
 
+    # ------------------------------------------------------------------ #
+    # FEAT-0003: Buscar perros por nombre — SN-01..SN-08                  #
+    # ------------------------------------------------------------------ #
+
+    @patch('app.db.session.query')
+    def test_search_by_name_substring_returns_matches(self, mock_query):
+        """SN-01: GET /api/dogs?q=bud returns dogs with "bud" in name (case-insensitive)"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        dog4 = self._create_mock_dog(4, "Budweiser", "Labrador")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog4])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?q=bud')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 2)
+        self.assertEqual(data['total'], 2)
+        dog_names = [dog['name'] for dog in data['dogs']]
+        self.assertIn('Buddy', dog_names)
+        self.assertIn('Budweiser', dog_names)
+        mock_query_instance.filter.assert_called_once()
+
+    @patch('app.db.session.query')
+    def test_search_by_name_case_insensitive(self, mock_query):
+        """SN-02: GET /api/dogs?q=BUDDY returns matches regardless of case"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?q=BUDDY')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 1)
+        self.assertEqual(data['dogs'][0]['name'], 'Buddy')
+        self.assertEqual(data['total'], 1)
+
+    @patch('app.db.session.query')
+    def test_search_with_empty_q_returns_all_dogs(self, mock_query):
+        """SN-03: GET /api/dogs?q= (empty) or no q returns all dogs without name filter"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        dog2 = self._create_mock_dog(2, "Max", "German Shepherd")
+        dog3 = self._create_mock_dog(3, "Bella", "Poodle")
+        dog4 = self._create_mock_dog(4, "Budweiser", "Labrador")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2, dog3, dog4])
+
+        response = self.app.get('/api/dogs?q=')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 4)
+        self.assertEqual(data['total'], 4)
+
+    @patch('app.db.session.query')
+    def test_search_with_breed_id_combines_filters(self, mock_query):
+        """SN-04: GET /api/dogs?q=bud&breed_id=1 applies both filters (AND logic)"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?q=bud&breed_id=1')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 1)
+        self.assertEqual(data['dogs'][0]['name'], 'Buddy')
+        self.assertEqual(data['total'], 1)
+        # Filter should be called twice: once for breed_id, once for q
+        self.assertEqual(mock_query_instance.filter.call_count, 2)
+
+    @patch('app.db.session.query')
+    def test_search_with_no_results_returns_empty_list(self, mock_query):
+        """SN-05: GET /api/dogs?q=zzznomatch returns 200 with empty dogs array"""
+        mock_query_instance = self._setup_query_mock(mock_query, [])
+        mock_query_instance.filter.return_value = mock_query_instance
+
+        response = self.app.get('/api/dogs?q=zzznomatch')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(data['dogs'], [])
+        self.assertEqual(data['total'], 0)
+        self.assertEqual(data['total_pages'], 1)
+
+    @patch('app.db.session.query')
+    def test_search_without_q_parameter_unchanged(self, mock_query):
+        """SN-03 (alt): GET /api/dogs (no q) preserves existing behaviour"""
+        dog1 = self._create_mock_dog(1, "Buddy", "Golden Retriever")
+        dog2 = self._create_mock_dog(2, "Max", "German Shepherd")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2])
+
+        response = self.app.get('/api/dogs')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 2)
+        self.assertEqual(data['total'], 2)
+
+    @patch('app.db.session.query')
+    def test_search_with_pagination(self, mock_query):
+        """Table test: q with pagination returns correct page of filtered results"""
+        dog1 = self._create_mock_dog(5, "Alpha", "Poodle")
+        dog2 = self._create_mock_dog(6, "Anchor", "Poodle")
+        mock_query_instance = self._setup_query_mock(mock_query, [dog1, dog2])
+        mock_query_instance.filter.return_value = mock_query_instance
+        mock_query_instance.count.return_value = 9  # Total results with 'a' in name
+
+        response = self.app.get('/api/dogs?q=a&page=2&per_page=3')
+
+        self.assertEqual(response.status_code, 200)
+        data = json.loads(response.data)
+        self.assertEqual(len(data['dogs']), 2)
+        self.assertEqual(data['page'], 2)
+        self.assertEqual(data['per_page'], 3)
+        self.assertEqual(data['total'], 9)
+        self.assertEqual(data['total_pages'], 3)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -107,6 +107,63 @@ TEST_DOGS = [
         'status': AdoptionStatus.ADOPTED,
         'description': 'A sweet and affectionate dog who loves cuddles.',
     },
+    # Extra dogs with 'a' in name — required by spec FEAT-0003 §7 (pagination E2E needs ≥9 dogs with 'a')
+    {
+        'name': 'Nala',
+        'breed': 'Husky',
+        'age': 3,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'A spirited dog who loves wide open spaces.',
+    },
+    {
+        'name': 'Alaska',
+        'breed': 'Husky',
+        'age': 4,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'Cold-weather lover with endless energy.',
+    },
+    {
+        'name': 'Diana',
+        'breed': 'German Shepherd',
+        'age': 2,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'Alert and graceful, always curious.',
+    },
+    {
+        'name': 'Paloma',
+        'breed': 'Golden Retriever',
+        'age': 1,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'Gentle and affectionate, great with kids.',
+    },
+    {
+        'name': 'Lara',
+        'breed': 'German Shepherd',
+        'age': 3,
+        'gender': 'Female',
+        'status': AdoptionStatus.PENDING,
+        'description': 'Brave and loyal, loves learning tricks.',
+    },
+    {
+        'name': 'Alma',
+        'breed': 'Golden Retriever',
+        'age': 5,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'Calm and loving, perfect for families.',
+    },
+    {
+        'name': 'Amanda',
+        'breed': 'Husky',
+        'age': 2,
+        'gender': 'Female',
+        'status': AdoptionStatus.AVAILABLE,
+        'description': 'Playful and energetic, always happy.',
+    },
 ]
 
 

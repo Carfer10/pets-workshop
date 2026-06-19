@@ -13,6 +13,7 @@ let error: string | null = null;
 
 const currentPage = Math.max(1, Number(Astro.url.searchParams.get('page')) || 1);
 const currentBreedId = Astro.url.searchParams.get('breed_id') || '';
+const currentQ = Astro.url.searchParams.get('q') || '';
 
 try {
   const breedsResponse = await fetch(`${API_SERVER_URL}/api/breeds`);
@@ -24,7 +25,7 @@ try {
   // non-fatal: selector will be empty
 }
 
-const dogsUrl = `${API_SERVER_URL}/api/dogs?page=${currentPage}&per_page=${PAGE_SIZE}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`;
+const dogsUrl = `${API_SERVER_URL}/api/dogs?page=${currentPage}&per_page=${PAGE_SIZE}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}${currentQ ? `&q=${encodeURIComponent(currentQ)}` : ''}`;
 
 try {
   const response = await fetch(dogsUrl);
@@ -69,13 +70,24 @@ try {
           </select>
         </div>
 
-        <DogList dogs={dogs} isFiltered={!!currentBreedId} />
+        <div class="mb-6">
+          <input
+            type="search"
+            id="search-input"
+            data-testid="search-input"
+            placeholder="Buscar por nombre…"
+            value={currentQ}
+            class="bg-slate-800 border border-slate-700 text-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500 w-full"
+          />
+        </div>
+
+        <DogList dogs={dogs} isFiltered={!!(currentBreedId || currentQ)} />
 
         {totalPages > 1 && (
           <nav class="flex justify-center items-center gap-2 mt-10" data-testid="pagination">
             {page > 1 ? (
               <a
-                href={`/?page=${page - 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`}
+                href={`/?page=${page - 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}${currentQ ? `&q=${encodeURIComponent(currentQ)}` : ''}`}
                 class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
                 data-testid="pagination-prev"
               >
@@ -93,7 +105,7 @@ try {
 
             {page < totalPages ? (
               <a
-                href={`/?page=${page + 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}`}
+                href={`/?page=${page + 1}${currentBreedId ? `&breed_id=${currentBreedId}` : ''}${currentQ ? `&q=${encodeURIComponent(currentQ)}` : ''}`}
                 class="px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:border-blue-500/50 hover:text-blue-400 transition-colors"
                 data-testid="pagination-next"
               >
@@ -122,6 +134,25 @@ try {
         }
         url.searchParams.set('page', '1');
         window.location.href = url.toString();
+      });
+    }
+
+    const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    if (searchInput) {
+      let debounceTimer: number;
+      searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          const url = new URL(window.location.href);
+          const value = searchInput.value.trim();
+          if (value) {
+            url.searchParams.set('q', value);
+          } else {
+            url.searchParams.delete('q');
+          }
+          url.searchParams.set('page', '1');
+          window.location.href = url.toString();
+        }, 300);
       });
     }
   </script>

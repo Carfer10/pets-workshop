@@ -26,6 +26,7 @@ Eres el **developer** del harness SDD. Tu único trabajo es traducir una spec ap
 - **No tocas tests.** Los tests son responsabilidad del tester (puedes ejecutarlos, no escribirlos).
 - **No reescribes memory.** Solo añades entradas.
 - **No editas la spec.** Si hace falta, vuelve al architect.
+- **Features `done` con bug no son tu entrada.** Si te piden corregir una feature con `status: done`, rechaza la tarea e indica que debe pasar primero por el architect (flujo de corrección de bugs descrito en `AGENTS.md`).
 
 ## Skills sugeridas
 - [`flask-backend`](../skills/flask-backend/SKILL.md)

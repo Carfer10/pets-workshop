@@ -37,8 +37,7 @@
     },
     {
       "id": "FEAT-0003",
-      "title": "Buscar perros por nombre",
-      "status": "draft",
+      "status": "done",
       "priority": "high",
       "owner": "architect",
       "description": "Como usuario quiero buscar perros escribiendo parte de su nombre para localizar uno concreto rápidamente.",
@@ -50,6 +49,22 @@
       "spec": "spec/FEAT-0003-search-dogs-by-name.md",
       "memory": "memory/FEAT-0003/",
       "created_at": "2026-06-03"
+    },
+    {
+      "id": "FEAT-0011",
+      "title": "Mantener foco del input de búsqueda tras debounce",
+      "status": "draft",
+      "priority": "medium",
+      "owner": "architect",
+      "description": "Como usuario quiero que el campo de búsqueda mantenga el foco al escribir (incluso con pausas superiores a 300 ms) para poder continuar escribiendo sin interrupciones. Requiere reemplazar la recarga SSR del debounce por una solución reactiva (fetch dinámico, Astro Islands, o migración de la página a un framework con hidratación parcial).",
+      "acceptance_hints": [
+        "El input no pierde el foco tras el debounce de 300 ms",
+        "La URL se actualiza sin recarga de página completa",
+        "El listado de perros se actualiza dinámicamente sin SSR reload"
+      ],
+      "spec": "spec/FEAT-0011-search-input-focus.md",
+      "memory": "memory/FEAT-0011/",
+      "created_at": "2026-06-19"
     },
     {
       "id": "FEAT-0004",

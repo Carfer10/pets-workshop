@@ -30,6 +30,7 @@ Eres el **tester** del harness SDD. Tu trabajo es **derivar tests exclusivamente
 - **No tocas código de producto** (`app/server/app.py`, `app/client/src/**`).
 - **Cobertura mínima:** un test por escenario Gherkin de §6.
 - **Tests deterministas.** Sin sleeps arbitrarios, sin dependencias de red externas.
+- **Bug detectado durante testing → architect, no fix directo.** Si encuentras un bug de implementación no cubierto por la spec, añade una entrada en `memory/FEAT-XXXX/decisions.md`, emite veredicto FAIL e indica que el architect debe enmendar la spec antes de que el developer corrija.
 
 ## Skills sugeridas
 - [`pytest-unit`](../skills/pytest-unit/SKILL.md)

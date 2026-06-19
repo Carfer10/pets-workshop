@@ -36,6 +36,10 @@ def get_dogs() -> Response:
             return jsonify({"error": "breed_id must be a valid integer"}), 400
         query = query.filter(Dog.breed_id == breed_id)
 
+    q = request.args.get('q', '').strip()
+    if q:
+        query = query.filter(Dog.name.ilike(f'%{q}%'))
+
     total = query.count()
     dogs_query = query.offset((page - 1) * per_page).limit(per_page).all()
     
